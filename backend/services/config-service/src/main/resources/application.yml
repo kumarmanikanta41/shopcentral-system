@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: shopcentral-config-service
+  security:
+    user:
+      name: ${CONFIG_SERVER_USERNAME:shopcentral-config}
+      password: ${CONFIG_SERVER_PASSWORD}
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config-repo
+        overrides:
+          shopcentral.database.auth.password: ${SHOPCENTRAL_AUTH_DB_PASSWORD}
+          shopcentral.database.user.password: ${SHOPCENTRAL_USER_DB_PASSWORD}
+          shopcentral.database.product.password: ${SHOPCENTRAL_PRODUCT_DB_PASSWORD}
+          shopcentral.database.cart.password: ${SHOPCENTRAL_CART_DB_PASSWORD}
+          shopcentral.database.order.password: ${SHOPCENTRAL_ORDER_DB_PASSWORD}
+          shopcentral.database.payment.password: ${SHOPCENTRAL_PAYMENT_DB_PASSWORD}
+          shopcentral.database.migration.password: ${SHOPCENTRAL_MIGRATION_DB_PASSWORD}
+          shopcentral.secrets.jwt-signing-key: ${SHOPCENTRAL_JWT_SECRET}
+          shopcentral.secrets.internal-service-token: ${SHOPCENTRAL_INTERNAL_SERVICE_TOKEN}
+          shopcentral.secrets.mock-webhook-secret: ${SHOPCENTRAL_MOCK_WEBHOOK_SECRET}
+
+server:
+  address: ${CONFIG_SERVER_BIND_ADDRESS:127.0.0.1}
+  port: ${CONFIG_SERVER_PORT:8888}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: INFO

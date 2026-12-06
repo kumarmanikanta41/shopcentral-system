@@ -1,0 +1,27 @@
+shopcentral:
+  database:
+    host: ${SHOPCENTRAL_UAT_DB_HOST:shopcentral-mysql-uat}
+    auth:
+      username: shopcentral_auth
+    user:
+      username: shopcentral_user
+    product:
+      username: shopcentral_product
+    cart:
+      username: shopcentral_cart
+    order:
+      username: shopcentral_order
+    payment:
+      username: shopcentral_payment
+    migration:
+      username: shopcentral_migrator
+  services:
+    auth: ${SHOPCENTRAL_UAT_AUTH_URL:http://auth-service:8081}
+    users: ${SHOPCENTRAL_UAT_USER_URL:http://user-service:8082}
+    catalog: ${SHOPCENTRAL_UAT_PRODUCT_URL:http://product-service:8083}
+    cart: ${SHOPCENTRAL_UAT_CART_URL:http://cart-service:8084}
+    orders: ${SHOPCENTRAL_UAT_ORDER_URL:http://order-service:8085}
+    payments: ${SHOPCENTRAL_UAT_PAYMENT_URL:http://payment-service:8086}
+    notification: ${SHOPCENTRAL_UAT_NOTIFICATION_URL:http://notification-service:8087}
+  openapi:
+    enabled: false

@@ -1,0 +1,4 @@
+security:
+  jwt:
+    access-token-ttl-seconds: 600
+  refresh-token-ttl-days: 7

@@ -1,0 +1,40 @@
+# ShopCentral
+
+ShopCentral is being developed as a single GitHub monorepo with independently deployable Spring services, service-owned MySQL schemas, and a React storefront. The current focus is the backend; frontend and production platform work are intentionally deferred.
+
+## Repository map
+
+- [`backend/database-migration`](backend/database-migration/README.md) — existing Flyway runner and schema migrations.
+- [`backend/services/config-service`](backend/services/config-service) — authenticated Config Server with profile-specific service configuration.
+- [`docs/requirements`](docs/requirements/shopcentral-requirements-refined.md) — current requirements.
+- [`docs/architecture`](docs/architecture/SYSTEM-DESIGN.md) — service boundaries, flows, roles, and security.
+- [`docs/database`](docs/database/ER-DIAGRAMS.md) — schema diagrams and explanations.
+- [`docs/development`](docs/development/REPOSITORY-STRUCTURE-AND-GITHUB.md) — monorepo and GitHub workflow.
+- [`docs/testing`](docs/testing/TESTING-STRATEGY.md) — verification strategy and latest [final test report](docs/testing/FINAL-TEST-REPORT.md).
+- [`docs/architecture/FRONTEND-FLOWS-AND-API-GUIDE.md`](docs/architecture/FRONTEND-FLOWS-AND-API-GUIDE.md) — implemented customer/admin journeys and gateway API contracts for frontend planning.
+
+## Backend status
+
+The backend includes the Flyway migration runner, API Gateway, auth, user, product/inventory, cart, order, and payment services, plus a deterministic local sample-data generator. The automated backend suite currently passes (70 tests, 0 failures). Native-MySQL migrations and representative gateway journeys were verified before Config Server client wiring; the full live journey suite has not yet been rerun with the new remote configuration path. See the [final test report](docs/testing/FINAL-TEST-REPORT.md) for exact evidence and remaining gaps.
+
+Frontend/browser API calls should use `http://localhost:8080`; direct service ports are for local debugging and per-service Swagger UI. Service-to-service calls remain internal and are not routed through the gateway.
+
+## Local database
+
+The backend uses the host's native MySQL at `localhost:3306` for local development; Docker is not used for the database. Start the Config Server before Flyway or application services. Profile, secret, and migration setup is documented in [`backend/local/README.md`](backend/local/README.md).
+
+## Local API entry points
+
+| Component | Local URL |
+|---|---|
+| Config Server (internal bootstrap) | `http://localhost:8888` |
+| API Gateway (frontend API base) | `http://localhost:8080` |
+| Auth | `http://localhost:8081` |
+| User | `http://localhost:8082` |
+| Product/inventory | `http://localhost:8083` |
+| Cart | `http://localhost:8084` |
+| Order | `http://localhost:8085` |
+| Payment | `http://localhost:8086` |
+
+Swagger UI is available on the individual service ports when enabled (for example `http://localhost:8081/swagger-ui/index.html`). The gateway does not aggregate or proxy Swagger/OpenAPI endpoints.
+

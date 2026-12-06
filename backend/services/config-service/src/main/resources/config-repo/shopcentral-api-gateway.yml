@@ -1,0 +1,71 @@
+server:
+  port: 8080
+
+spring:
+  codec:
+    max-in-memory-size: 1MB
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 5s
+        pool:
+          type: fixed
+          max-connections: 200
+          acquire-timeout: 2000
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: ${shopcentral.services.auth}
+              predicates:
+                - Path=/api/v1/auth/**
+            - id: user-service
+              uri: ${shopcentral.services.users}
+              predicates:
+                - Path=/api/v1/users/**
+            - id: product-service
+              uri: ${shopcentral.services.catalog}
+              predicates:
+                - Path=/api/v1/products/**
+            - id: inventory-service
+              uri: ${shopcentral.services.catalog}
+              predicates:
+                - Path=/api/v1/inventory/**
+            - id: cart-service
+              uri: ${shopcentral.services.cart}
+              predicates:
+                - Path=/api/v1/cart/**
+            - id: order-service
+              uri: ${shopcentral.services.orders}
+              predicates:
+                - Path=/api/v1/orders/**
+            - id: payment-service
+              uri: ${shopcentral.services.payments}
+              predicates:
+                - Path=/api/v1/payments/**,/api/v1/webhooks/**
+            - id: auth-admin-service
+              uri: ${shopcentral.services.auth}
+              predicates:
+                - Path=/api/v1/admin/users/**
+            - id: order-admin-service
+              uri: ${shopcentral.services.orders}
+              predicates:
+                - Path=/api/v1/admin/orders/**
+          globalcors:
+            cors-configurations:
+              "[/**]":
+                allowed-origins: ${shopcentral.gateway.cors.allowed-origins}
+                allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+                allowed-headers: Authorization,Content-Type,X-Request-ID,X-CSRF-Token
+                exposed-headers: X-Request-ID
+                allow-credentials: true
+                max-age: 1800
+
+shopcentral:
+  security:
+    jwt:
+      issuer: shopcentral-auth
+      secret: ${shopcentral.secrets.jwt-signing-key}
+  gateway:
+    max-request-size: 1048576

@@ -1,0 +1,17 @@
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: false
+
+shopcentral:
+  migration:
+    jdbc-url: jdbc:mysql://${shopcentral.database.host}:3306/?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+    username: ${shopcentral.database.migration.username}
+    password: ${shopcentral.database.migration.password}
+    schemas: shopcentral_auth_schema,shopcentral_user_schema,shopcentral_product_schema,shopcentral_cart_schema,shopcentral_order_schema,shopcentral_payment_schema
+
+logging:
+  level:
+    root: INFO
+    org.flywaydb.core: INFO

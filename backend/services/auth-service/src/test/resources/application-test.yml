@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:auth_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+security:
+  jwt:
+    secret: test-only-secret-that-is-long-enough-for-hmac-sha256
+    issuer: shopcentral-auth
+    access-token-ttl-seconds: 900
+  refresh-token-ttl-days: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

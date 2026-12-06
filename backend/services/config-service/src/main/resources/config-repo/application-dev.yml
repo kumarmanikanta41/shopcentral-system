@@ -1,0 +1,37 @@
+shopcentral:
+  database:
+    host: localhost
+    auth:
+      username: root
+    user:
+      username: root
+    product:
+      username: root
+    cart:
+      username: root
+    order:
+      username: root
+    payment:
+      username: root
+    migration:
+      username: root
+  services:
+    auth: http://localhost:8081
+    users: http://localhost:8082
+    catalog: http://localhost:8083
+    cart: http://localhost:8084
+    orders: http://localhost:8085
+    payments: http://localhost:8086
+    notification: http://localhost:8087
+  gateway:
+    cors:
+      allowed-origins: http://localhost:5173,http://localhost:3000
+  cart:
+    currency-code: USD
+  payment:
+    order-base-url: http://localhost:8085
+  mock:
+    webhook-enabled: true
+  openapi:
+    enabled: true
+

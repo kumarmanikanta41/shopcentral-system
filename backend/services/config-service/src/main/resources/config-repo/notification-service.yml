@@ -1,0 +1,21 @@
+server:
+  port: 8087
+  address: 127.0.0.1
+
+shopcentral:
+  notification:
+    auth-topic: shopcentral.auth.events.v1
+    order-topic: shopcentral.order.events.v1
+    consumer-group: shopcentral-notification-service
+    max-retries: 3
+    retry-interval: 1s
+    idempotency-retention: 30d
+    idempotency-capacity: 100000
+
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+management:
+  server:
+    port: 8087

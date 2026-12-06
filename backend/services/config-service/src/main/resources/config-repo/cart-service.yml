@@ -1,0 +1,21 @@
+server:
+  port: 8084
+
+spring:
+  datasource:
+    url: jdbc:mysql://${shopcentral.database.host}:3306/shopcentral_cart_schema?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+    username: ${shopcentral.database.cart.username}
+    password: ${shopcentral.database.cart.password}
+
+shopcentral:
+  cart:
+    currency-code: USD
+  security:
+    jwt-secret: ${shopcentral.secrets.jwt-signing-key}
+    jwt-issuer: shopcentral-auth
+
+springdoc:
+  api-docs:
+    enabled: ${shopcentral.openapi.enabled:false}
+  swagger-ui:
+    enabled: ${shopcentral.openapi.enabled:false}
