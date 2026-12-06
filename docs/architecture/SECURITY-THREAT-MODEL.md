@@ -4,6 +4,8 @@
 
 This is a defensive design checklist based on the refined ShopCentral requirements and the architecture in [SYSTEM-DESIGN.md](SYSTEM-DESIGN.md). It identifies plausible failure modes, impact, preventive controls, detection, and response. It is not a guarantee that the system is breach-proof; security requires implementation, testing, monitoring, and incident exercises.
 
+For ShopCentral-specific implementation evidence, runtime gaps, and a prioritized verification backlog, see the companion [Security Gap Assessment](SECURITY-GAP-ASSESSMENT.md). That assessment is a design/evidence review, not a penetration test.
+
 ### Assets to protect
 
 - Account identity, password hashes, refresh/reset/verification token hashes

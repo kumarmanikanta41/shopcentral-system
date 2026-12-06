@@ -1,5 +1,7 @@
 # Local backend setup
 
+For importing the Maven reactor into IntelliJ and manually starting/monitoring each module, see [INTELLIJ-MANUAL-SERVICE-STARTUP.md](../../docs/development/INTELLIJ-MANUAL-SERVICE-STARTUP.md).
+
 The local development database is the MySQL instance installed on the host at `localhost:3306`; Docker is not used for MySQL. The verified local instance is MySQL 8.0.37. The migration runner creates and updates the six `shopcentral_*_schema` databases on that instance.
 
 ## Configuration Server

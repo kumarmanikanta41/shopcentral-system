@@ -9,8 +9,13 @@ ShopCentral is being developed as a single GitHub monorepo with independently de
 - [`backend/services/swagger-service`](backend/services/swagger-service/README.md) — on-demand authenticated Swagger UI for the public APIs.
 - [`docs/requirements`](docs/requirements/shopcentral-requirements-refined.md) — current requirements.
 - [`docs/architecture`](docs/architecture/SYSTEM-DESIGN.md) — service boundaries, flows, roles, and security.
+- [Technology stack gaps and options](docs/architecture/TECH-STACK-GAPS-AND-OPTIONS.md) — current evidence versus future platform capabilities.
+- [Security gap assessment](docs/architecture/SECURITY-GAP-ASSESSMENT.md) — prioritized project-specific security verification backlog.
+- [Microservices and solution architect roadmap](docs/development/MICROSERVICES-AND-SOLUTION-ARCHITECT-ROADMAP.md) — a staged, hands-on learning plan after ShopCentral.
 - [`docs/database`](docs/database/ER-DIAGRAMS.md) — schema diagrams and explanations.
 - [`docs/development`](docs/development/REPOSITORY-STRUCTURE-AND-GITHUB.md) — monorepo and GitHub workflow.
+- [IntelliJ manual service startup](docs/development/INTELLIJ-MANUAL-SERVICE-STARTUP.md) — import, configure, start, and monitor each backend module individually.
+- [Copilot and agent customizations](.github/COPILOT-SETUP.md) — repository instructions, agents, and reusable skills for backend and future React work.
 - [`docs/testing`](docs/testing/TESTING-STRATEGY.md) — verification strategy and latest [final test report](docs/testing/FINAL-TEST-REPORT.md).
 - [`docs/architecture/FRONTEND-FLOWS-AND-API-GUIDE.md`](docs/architecture/FRONTEND-FLOWS-AND-API-GUIDE.md) — implemented customer/admin journeys and gateway API contracts for frontend planning.
 
