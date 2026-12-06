@@ -41,8 +41,8 @@ public class SecurityConfiguration {
                                         "access_denied", "Access is denied", request.getRequestURI())))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login",
-                                "/api/v1/auth/refresh", "/v3/api-docs/**", "/swagger-ui/**",
-                                "/swagger-ui.html", "/actuator/health", "/actuator/health/**", "/error")
+                                "/api/v1/auth/refresh", "/v3/api-docs/**",
+                                "/actuator/health", "/actuator/health/**", "/error")
                         .permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

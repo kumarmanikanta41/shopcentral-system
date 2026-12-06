@@ -94,14 +94,10 @@ Check health before testing:
 }
 ```
 
-OpenAPI/Swagger is service-owned, not aggregated by the gateway:
-
-- Auth: `http://localhost:8081/swagger-ui/index.html`
-- User: `http://localhost:8082/swagger-ui/index.html`
-- Product/inventory: `http://localhost:8083/swagger-ui/index.html`
-- Cart: `http://localhost:8084/swagger-ui/index.html`
-- Order: `http://localhost:8085/swagger-ui/index.html`
-- Payment: `http://localhost:8086/swagger-ui/index.html`
+Start the authenticated Swagger Service only for a test window and use its single URL:
+`http://localhost:8090/swagger-ui/index.html`. Select an API from its dropdown; “Try it out”
+targets `http://localhost:8080` so test requests still flow through the Gateway. Individual API
+service Swagger UIs are disabled. Keep their OpenAPI JSON endpoints and service ports private.
 
 For notification, see [Notification limitations](#10-notification-limitation). The service uses Kafka and is not required for the HTTP checkout tests below.
 

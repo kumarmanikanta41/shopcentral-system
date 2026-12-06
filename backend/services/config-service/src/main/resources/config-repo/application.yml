@@ -22,3 +22,5 @@ management:
 shopcentral:
   security:
     jwt-issuer: shopcentral-auth
+  openapi:
+    api-docs-enabled: true

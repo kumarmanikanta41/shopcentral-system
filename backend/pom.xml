@@ -40,6 +40,7 @@
         <module>database-migration</module>
         <module>sample-data</module>
         <module>services/config-service</module>
+        <module>services/swagger-service</module>
         <module>services/api-gateway</module>
         <module>services/auth-service</module>
         <module>services/cart-service</module>

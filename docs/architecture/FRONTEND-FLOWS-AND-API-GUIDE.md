@@ -6,7 +6,7 @@ This guide describes the currently implemented backend contracts for frontend pl
 
 - Browser API base URL: `http://localhost:8080` locally; use the deployed Gateway URL in other environments.
 - Send all customer/admin API requests to the Gateway. Do not call ports 8081–8086 from a deployed browser.
-- Swagger UI/OpenAPI is exposed per service on its own local port when enabled; it is not aggregated or routed by the Gateway.
+- For authorized testing, start the on-demand Swagger Service at `http://localhost:8090/swagger-ui/index.html` and authenticate. It aggregates the public API specs and rewrites “Try it out” to the Gateway. Individual API service UIs are disabled; service ports and raw OpenAPI JSON must remain private. The Swagger Service has no Gateway route and should be stopped after testing.
 - Public catalog reads and the signed payment-provider webhook are unauthenticated. Customer and staff APIs require `Authorization: Bearer <accessToken>`.
 - Auth login/registration return token data in a JSON response (`accessToken`, `tokenType`, `expiresIn`, `refreshToken`, roles, and permissions). The current implementation does not set the HttpOnly cookies described in the target design; frontend token storage and CSRF strategy need a deliberate security decision before production.
 - Response envelopes differ by service: auth and user responses may be direct objects, while catalog/cart/order/payment responses generally use a `data` envelope. Use each service's OpenAPI definition rather than assuming one global response shape.

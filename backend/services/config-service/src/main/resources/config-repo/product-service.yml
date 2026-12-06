@@ -16,6 +16,6 @@ shopcentral:
 
 springdoc:
   api-docs:
-    enabled: ${shopcentral.openapi.enabled:false}
+    enabled: ${shopcentral.openapi.api-docs-enabled:true}
   swagger-ui:
-    enabled: ${shopcentral.openapi.enabled:false}
+    enabled: false

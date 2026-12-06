@@ -6,6 +6,7 @@ ShopCentral is being developed as a single GitHub monorepo with independently de
 
 - [`backend/database-migration`](backend/database-migration/README.md) — existing Flyway runner and schema migrations.
 - [`backend/services/config-service`](backend/services/config-service) — authenticated Config Server with profile-specific service configuration.
+- [`backend/services/swagger-service`](backend/services/swagger-service/README.md) — on-demand authenticated Swagger UI for the public APIs.
 - [`docs/requirements`](docs/requirements/shopcentral-requirements-refined.md) — current requirements.
 - [`docs/architecture`](docs/architecture/SYSTEM-DESIGN.md) — service boundaries, flows, roles, and security.
 - [`docs/database`](docs/database/ER-DIAGRAMS.md) — schema diagrams and explanations.
@@ -15,9 +16,9 @@ ShopCentral is being developed as a single GitHub monorepo with independently de
 
 ## Backend status
 
-The backend includes the Flyway migration runner, API Gateway, auth, user, product/inventory, cart, order, and payment services, plus a deterministic local sample-data generator. The automated backend suite currently passes (70 tests, 0 failures). Native-MySQL migrations and representative gateway journeys were verified before Config Server client wiring; the full live journey suite has not yet been rerun with the new remote configuration path. See the [final test report](docs/testing/FINAL-TEST-REPORT.md) for exact evidence and remaining gaps.
+The backend includes the Flyway migration runner, Config Server, on-demand Swagger Service, API Gateway, auth, user, product/inventory, cart, order, and payment services, plus a deterministic local sample-data generator. The automated backend suite currently passes (73 tests, 0 failures). Native-MySQL migrations and representative gateway journeys were verified before Config Server client wiring; the full live journey suite has not yet been rerun with the new remote configuration path. See the [final test report](docs/testing/FINAL-TEST-REPORT.md) for exact evidence and remaining gaps.
 
-Frontend/browser API calls should use `http://localhost:8080`; direct service ports are for local debugging and per-service Swagger UI. Service-to-service calls remain internal and are not routed through the gateway.
+Frontend/browser API calls should use `http://localhost:8080`; direct service ports are not Swagger UI entry points. Service-to-service calls remain internal and are not routed through the Gateway.
 
 ## Local database
 
@@ -28,6 +29,7 @@ The backend uses the host's native MySQL at `localhost:3306` for local developme
 | Component | Local URL |
 |---|---|
 | Config Server (internal bootstrap) | `http://localhost:8888` |
+| Swagger Service (on demand) | `http://localhost:8090/swagger-ui/index.html` |
 | API Gateway (frontend API base) | `http://localhost:8080` |
 | Auth | `http://localhost:8081` |
 | User | `http://localhost:8082` |
@@ -36,5 +38,5 @@ The backend uses the host's native MySQL at `localhost:3306` for local developme
 | Order | `http://localhost:8085` |
 | Payment | `http://localhost:8086` |
 
-Swagger UI is available on the individual service ports when enabled (for example `http://localhost:8081/swagger-ui/index.html`). The gateway does not aggregate or proxy Swagger/OpenAPI endpoints.
+Only the on-demand Swagger Service hosts Swagger UI. Its UI is authenticated, is not routed through the Gateway, and stops responding when the service is stopped. API services keep their OpenAPI JSON endpoints private for aggregation; their individual Swagger UIs are disabled.
 

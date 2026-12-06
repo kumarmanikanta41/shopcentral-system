@@ -50,6 +50,14 @@ class ConfigServerIntegrationTest {
                 .with(httpBasic("config-test-client", "config-test-password")))
                 .andExpect(status().isOk())
                 .andReturn());
+        JsonNode swagger = readConfig(mockMvc.perform(get("/shopcentral-swagger-service/dev")
+                .with(httpBasic("config-test-client", "config-test-password")))
+                .andExpect(status().isOk())
+                .andReturn());
+        JsonNode qaSwagger = readConfig(mockMvc.perform(get("/shopcentral-swagger-service/qa")
+                .with(httpBasic("config-test-client", "config-test-password")))
+                .andExpect(status().isOk())
+                .andReturn());
 
         assertThat(property(dev, "server.port").asInt()).isEqualTo(8081);
         assertThat(property(dev, "spring.datasource.url").asText())
@@ -59,10 +67,33 @@ class ConfigServerIntegrationTest {
                 .isEqualTo("${shopcentral.database.auth.password}");
         assertThat(property(dev, "shopcentral.database.auth.password").asText())
                 .isEqualTo("config-test-db-password");
+        assertThat(property(dev, "springdoc.api-docs.enabled").asText())
+                .isEqualTo("${shopcentral.openapi.api-docs-enabled:true}");
+        assertThat(property(dev, "springdoc.swagger-ui.enabled").asBoolean()).isFalse();
         assertThat(property(dev, "security.jwt.access-token-ttl-seconds").asInt()).isEqualTo(900);
         assertThat(property(prod, "security.jwt.access-token-ttl-seconds").asInt()).isEqualTo(300);
         assertThat(property(prod, "shopcentral.database.auth.password").asText())
                 .isEqualTo("config-test-db-password");
+        assertThat(property(swagger, "server.port").asText()).isEqualTo("${SWAGGER_SERVICE_PORT:8090}");
+        assertThat(property(swagger, "springdoc.swagger-ui.enabled").asBoolean()).isTrue();
+        assertThat(property(swagger, "springdoc.swagger-ui.urls[0].url").asText()).isEqualTo("/openapi/auth");
+        assertThat(property(swagger, "shopcentral.swagger.services.auth").asText())
+                .isEqualTo("${shopcentral.services.auth}");
+        assertThat(property(qaSwagger, "shopcentral.swagger.gateway-url").asText())
+                .contains("SHOPCENTRAL_QA_GATEWAY_PUBLIC_URL");
+
+        for (String service : new String[] {
+                "auth-service", "shopcentral-user-service", "product-service",
+                "cart-service", "order-service", "payment-service"
+        }) {
+            JsonNode serviceConfig = readConfig(mockMvc.perform(get("/" + service + "/dev")
+                    .with(httpBasic("config-test-client", "config-test-password")))
+                    .andExpect(status().isOk())
+                    .andReturn());
+            assertThat(property(serviceConfig, "springdoc.swagger-ui.enabled").asBoolean())
+                    .as("Swagger UI must only be hosted by swagger-service: %s", service)
+                    .isFalse();
+        }
     }
 
     private JsonNode readConfig(MvcResult result) throws Exception {

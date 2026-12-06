@@ -11,6 +11,7 @@ Before starting it, provide these environment variables in the same PowerShell s
 - `CONFIG_SERVER_USERNAME` and `CONFIG_SERVER_PASSWORD`
 - `SHOPCENTRAL_AUTH_DB_PASSWORD`, `SHOPCENTRAL_USER_DB_PASSWORD`, `SHOPCENTRAL_PRODUCT_DB_PASSWORD`, `SHOPCENTRAL_CART_DB_PASSWORD`, `SHOPCENTRAL_ORDER_DB_PASSWORD`, `SHOPCENTRAL_PAYMENT_DB_PASSWORD`, and `SHOPCENTRAL_MIGRATION_DB_PASSWORD`
 - `SHOPCENTRAL_JWT_SECRET`, `SHOPCENTRAL_INTERNAL_SERVICE_TOKEN`, and `SHOPCENTRAL_MOCK_WEBHOOK_SECRET`
+- `SWAGGER_SERVICE_USERNAME` and `SWAGGER_SERVICE_PASSWORD` when running the Swagger Service
 
 For local development, set each `SHOPCENTRAL_*_DB_PASSWORD` value to the password for the local MySQL `root` account. Use unique strong values for the Config Server password, JWT signing key, internal service token, and webhook secret. Keep secrets in the process environment or an ignored local secret store; never commit them.
 
@@ -29,6 +30,20 @@ mvn -f pom.xml -pl database-migration spring-boot:run "-Dspring-boot.run.profile
 ```
 
 The default Config Server bind address is loopback. For QA/UAT/production, set `CONFIG_SERVER_BIND_ADDRESS` to a private, reachable interface and restrict inbound access to application clients; never expose the configuration endpoint publicly.
+
+## On-demand Swagger testing
+
+The six API services publish OpenAPI JSON for the private Swagger Service to aggregate, but their Swagger UIs are disabled. Keep service ports private; do not expose their `/v3/api-docs` endpoints through public ingress. The Swagger Service itself uses HTTP Basic authentication and defaults to loopback on port `8090`.
+
+From `backend`, start it only while needed:
+
+```powershell
+mvn -f pom.xml -pl services/swagger-service spring-boot:run "-Dspring-boot.run.profiles=dev"
+```
+
+Open `http://localhost:8090/swagger-ui/index.html`, authenticate with the Swagger Service credentials, and select the API from the dropdown. “Try it out” targets the configured API Gateway URL, so browser API calls remain on the Gateway. Stop the process with `Ctrl+C`; the Swagger UI URL then stops responding. The Gateway does not proxy Swagger paths.
+
+For QA/UAT/production, use the matching Spring profile and supply `SHOPCENTRAL_QA_GATEWAY_PUBLIC_URL`, `SHOPCENTRAL_UAT_GATEWAY_PUBLIC_URL`, or `SHOPCENTRAL_PROD_GATEWAY_PUBLIC_URL` to point “Try it out” at that environment's browser-reachable Gateway. Provide the Swagger credentials from the environment's secret manager. Set `SWAGGER_SERVICE_BIND_ADDRESS` to a private interface only when needed, and expose the service through VPN, port-forwarding, or an authenticated TLS ingress with restricted access. Never publish it to the public internet. Stop/remove the service after testing.
 
 ## Migrate and seed
 

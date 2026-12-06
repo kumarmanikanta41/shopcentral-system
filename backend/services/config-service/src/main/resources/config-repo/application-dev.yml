@@ -32,6 +32,6 @@ shopcentral:
     order-base-url: http://localhost:8085
   mock:
     webhook-enabled: true
-  openapi:
-    enabled: true
+  swagger:
+    gateway-url: http://localhost:8080
 

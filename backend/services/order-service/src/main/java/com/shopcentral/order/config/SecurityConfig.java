@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health/**", "/actuator/info",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/internal/api/v1/orders/*/payment-status").permitAll()
                         .requestMatchers(HttpMethod.GET, "/internal/api/v1/orders/*/payment-context")
                             .hasAuthority("orders.read.own")

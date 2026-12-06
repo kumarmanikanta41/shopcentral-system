@@ -50,6 +50,7 @@ shopcentral-system/
 │   │   ├── api-gateway/
 │   │   ├── discovery-service/
 │   │   ├── config-service/
+│   │   ├── swagger-service/       # on-demand aggregated API documentation
 │   │   ├── auth-service/
 │   │   ├── user-service/
 │   │   ├── product-service/

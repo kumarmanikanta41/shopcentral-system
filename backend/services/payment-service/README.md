@@ -54,8 +54,9 @@ service does not start infrastructure.
   transitions. The mock secret is never returned by an endpoint.
 - `GET /actuator/health`, `/actuator/health/liveness`, and
   `/actuator/health/readiness` — health endpoints.
-- OpenAPI is disabled by default. Enable it locally with `OPENAPI_ENABLED=true`;
-  Swagger UI and OpenAPI JSON are at `/swagger-ui/index.html` and `/v3/api-docs`.
+- The Payment Service Swagger UI is disabled. Its OpenAPI JSON is consumed privately by
+  the authenticated Swagger Service at `http://localhost:8090/swagger-ui/index.html`;
+  do not publish the Payment Service port or `/v3/api-docs`.
 
 The order service provides
 `GET /internal/api/v1/orders/{orderId}/payment-context`, authenticated with the

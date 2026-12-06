@@ -1,0 +1,39 @@
+server:
+  port: ${SWAGGER_SERVICE_PORT:8090}
+  address: ${SWAGGER_SERVICE_BIND_ADDRESS:127.0.0.1}
+
+spring:
+  security:
+    user:
+      name: ${SWAGGER_SERVICE_USERNAME}
+      password: ${SWAGGER_SERVICE_PASSWORD}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    disable-swagger-default-url: true
+    urls:
+      - name: Authentication
+        url: /openapi/auth
+      - name: Users
+        url: /openapi/user
+      - name: Catalog and inventory
+        url: /openapi/product
+      - name: Cart
+        url: /openapi/cart
+      - name: Orders
+        url: /openapi/order
+      - name: Payments
+        url: /openapi/payment
+
+shopcentral:
+  swagger:
+    services:
+      auth: ${shopcentral.services.auth}
+      user: ${shopcentral.services.users}
+      product: ${shopcentral.services.catalog}
+      cart: ${shopcentral.services.cart}
+      order: ${shopcentral.services.orders}
+      payment: ${shopcentral.services.payments}

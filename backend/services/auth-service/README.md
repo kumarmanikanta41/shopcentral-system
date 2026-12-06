@@ -41,7 +41,8 @@ Login lockout defaults to five failed attempts for 15 minutes; configure with `A
 | `POST` | `/api/v1/admin/users/{userId}/roles` | `access.roles.assign` | Grant an assignable role with expiry/reason and audit |
 | `DELETE` | `/api/v1/admin/users/{userId}/roles/{roleCode}` | `access.roles.assign` | Revoke a role with reason and audit |
 | `GET` | `/actuator/health` | Public | Health status |
-| `GET` | `/swagger-ui/index.html` | Public | OpenAPI Swagger UI |
+
+Swagger UI is provided only by the authenticated, on-demand Swagger Service at `http://localhost:8090/swagger-ui/index.html`. Keep this service's OpenAPI JSON endpoint on the private service network; the Auth Service does not host a Swagger UI.
 
 Registration and login accept `email` and `password`. Refresh and logout accept `refreshToken`. Unknown fields (including caller-supplied role, status, or permissions) are rejected. API errors use a JSON object with `timestamp`, `status`, `error`, `code`, `message`, and `path`.
 

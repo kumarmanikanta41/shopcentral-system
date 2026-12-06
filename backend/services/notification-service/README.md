@@ -15,10 +15,9 @@ The service listens on `127.0.0.1:8087`. Local internal endpoints:
 
 - `GET http://localhost:8087/internal/health`
 - `POST http://localhost:8087/internal/test-notifications` with `{"channel":"EMAIL","recipient":"developer@example.test"}` or `SMS`
-- OpenAPI JSON: `http://localhost:8087/v3/api-docs`
-- Swagger UI: `http://localhost:8087/swagger-ui/index.html`
+- OpenAPI and Swagger UI are disabled. Notification is an internal event consumer and is not included in the public API Swagger aggregate.
 
-The test endpoint sends only a fixed non-sensitive message and is enabled only with the local profile. Keep this service and its OpenAPI/test endpoints on a private development network; they are not public gateway routes.
+The test endpoint sends only a fixed non-sensitive message and is enabled only with the local profile. Keep this service and its test endpoint on a private development network; it is not a public Gateway route.
 
 ## Kafka event contract
 

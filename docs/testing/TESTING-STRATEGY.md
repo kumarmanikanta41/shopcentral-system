@@ -8,21 +8,17 @@ The local backend has a Config Server, gateway, and six public API services. The
 
 ## Local API and Swagger convention
 
-Each HTTP service should publish an OpenAPI 3 document at `/v3/api-docs` and Swagger UI at `/swagger-ui/index.html`. Keep the documentation endpoints enabled in local development and disabled or access-controlled in deployed environments.
+Use one on-demand, authenticated Swagger Service for browser-based API exploration in `dev`, `qa`, `uat`, or `prod`. API services provide OpenAPI JSON privately to that aggregator, but their individual Swagger UIs are disabled. Keep service ports and `/v3/api-docs` endpoints on private networks; only the Swagger Service URL is made available to authorized testers.
 
 | Service | Planned local URL | Swagger UI |
 |---|---|---|
-| Config Server (internal bootstrap) | `http://localhost:8888` | Disabled; authenticated configuration endpoint only |
-| API gateway | `http://localhost:8080` | No aggregated Swagger UI |
-| Auth | `http://localhost:8081` | `http://localhost:8081/swagger-ui/index.html` |
-| User | `http://localhost:8082` | `http://localhost:8082/swagger-ui/index.html` |
-| Product/catalog and inventory | `http://localhost:8083` | `http://localhost:8083/swagger-ui/index.html` |
-| Cart | `http://localhost:8084` | `http://localhost:8084/swagger-ui/index.html` |
-| Order | `http://localhost:8085` | `http://localhost:8085/swagger-ui/index.html` |
-| Payment | `http://localhost:8086` | `http://localhost:8086/swagger-ui/index.html` |
-| Notification (internal) | Not part of the public gateway | Internal API docs only, if the service is running |
+| Config Server (internal bootstrap) | `http://localhost:8888` | Not a Swagger endpoint |
+| Swagger Service (on demand) | `http://localhost:8090` | `http://localhost:8090/swagger-ui/index.html` |
+| API Gateway | `http://localhost:8080` | No Swagger routes |
+| Auth, user, product/inventory, cart, order, payment | `http://localhost:8081`–`8086` | No individual UI; private OpenAPI JSON is aggregated by Swagger Service |
+| Notification (internal) | `http://localhost:8087` | Not included; it is not a public Gateway API |
 
-Browser/frontend requests must use the supported `/api/v1/**` gateway routes on port `8080`. Direct service ports are for local diagnostics and per-service Swagger UI only. Swagger is not an authorization boundary: endpoints still enforce authentication, permission, ownership, and validation. Internal service-to-service REST calls intentionally bypass the gateway and must use their own service credentials and authorization checks.
+Browser API calls from “Try it out” use the environment's Gateway base URL; the Swagger aggregator rewrites each spec's server URL accordingly. The Swagger Service itself is not a Gateway route and must require Basic authentication plus private/VPN/TLS ingress controls. It is started only for authorized testing and stopped afterward. Swagger is not an authorization boundary: business endpoints still enforce authentication, permission, ownership, and validation. API service ports and raw OpenAPI JSON must not be exposed through public ingress.
 
 ## Test levels and required evidence
 
@@ -59,12 +55,12 @@ The seeder must report inserted row counts and fail if required counts or relati
 1. Start native MySQL on `localhost:3306` and the Config Server on `localhost:8888`. Supply Config Server credentials and all DB/JWT/internal-token/webhook secrets through local environment variables; never commit them.
 2. Run the migration runner using the `dev` profile and verify Flyway success for each schema.
 3. Start the gateway and required APIs with the `dev` profile and verify service health. Each service loads its properties from Config Server; do not put DB credentials or JWT secrets in service-local files.
-4. Open each service's direct Swagger UI for API exploration; send frontend-flow requests through `http://localhost:8080`.
+4. Start the Swagger Service with the selected environment profile, set its Basic-auth credentials and browser-reachable Gateway URL, then use its single Swagger UI URL. Stop it after testing.
 5. Load the sample dataset and assert exact fixture counts (three users for each of ten roles, 30 accounts total, 10,000 products, and related rows).
 6. Run unit, integration, contract, security, and end-to-end suites; export reports and preserve relevant service logs.
 7. Repeat migrations against an empty database and a database already at the previous migration version.
 
-The current commands, sample identities, observed API responses, and unverified flows are recorded in [FINAL-TEST-REPORT.md](FINAL-TEST-REPORT.md). The latest full Maven test run passed 70 tests across 12 reactor modules. This does not substitute for the post-Config-Server live workflow verification still listed as a gap in that report.
+The current commands, sample identities, observed API responses, and unverified flows are recorded in [FINAL-TEST-REPORT.md](FINAL-TEST-REPORT.md). The latest full Maven test run passed 73 tests across 13 reactor modules. This does not substitute for the post-Config-Server live workflow verification still listed as a gap in that report.
 
 Do not mark a service complete solely because it compiles or its Swagger page loads. Require its automated tests, migration checks, auth-negative tests, and at least one representative end-to-end flow.
 

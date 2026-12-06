@@ -45,6 +45,6 @@ Cart ownership and `GET /api/v1/cart` belong to the separate cart-service. That 
 - Health: `/actuator/health`
 - Liveness/readiness: `/actuator/health/liveness`, `/actuator/health/readiness`
 - OpenAPI JSON: `/v3/api-docs`
-- Swagger UI: `/swagger-ui/index.html`
+- Swagger UI: only through the authenticated, on-demand Swagger Service at `http://localhost:8090/swagger-ui/index.html`; keep this service's OpenAPI JSON private.
 
 Health and OpenAPI endpoints are public; all other unmapped routes are denied by default.

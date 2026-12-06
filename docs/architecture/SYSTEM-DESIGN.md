@@ -4,7 +4,7 @@
 
 This document translates the [refined requirements](../requirements/shopcentral-requirements-refined.md) into a deployable service architecture. The platform is a responsive React storefront backed by independently deployable Spring services. Each service owns its schema and communicates through APIs or events; no service reads another service's tables.
 
-> **Implementation status:** The gateway, six public API services, and a Spring Cloud Config Server are implemented. The Config Server uses a classpath-native repository with `dev`, `qa`, `uat`, and `prod` property sets and authenticated clients. Its endpoint/profile behavior and service test suites pass, but live client bootstrap and end-to-end flows have not yet been rerun after centralizing configuration. Redis, Kafka, discovery, production provider integrations, and some event-driven flows remain design targets. For implemented routes and frontend behavior, use [FRONTEND-FLOWS-AND-API-GUIDE.md](FRONTEND-FLOWS-AND-API-GUIDE.md); for executed checks and gaps, use [FINAL-TEST-REPORT.md](../testing/FINAL-TEST-REPORT.md).
+> **Implementation status:** The gateway, six public API services, Config Server, and an on-demand Swagger Service are implemented. The Config Server uses a classpath-native repository with `dev`, `qa`, `uat`, and `prod` property sets and authenticated clients. The Swagger Service presents one authenticated UI and retrieves private OpenAPI JSON from the six public APIs. Automated tests cover aggregation/authentication, but live Config Client startup and environment deployment still require verification. Redis, Kafka, discovery, production provider integrations, and some event-driven flows remain design targets. For implemented routes and frontend behavior, use [FRONTEND-FLOWS-AND-API-GUIDE.md](FRONTEND-FLOWS-AND-API-GUIDE.md); for executed checks and gaps, use [FINAL-TEST-REPORT.md](../testing/FINAL-TEST-REPORT.md).
 
 ### Architectural decisions
 
@@ -21,6 +21,14 @@ This document translates the [refined requirements](../requirements/shopcentral-
 ```mermaid
 flowchart LR
     Browser[React 19.3.1 + TypeScript 7 + Bootstrap 5.3.9] -->|HTTPS| Gateway[Spring Cloud Gateway]
+    Operator[Authorized tester] -->|On demand; VPN or private TLS ingress| Swagger[Swagger Service]
+    Swagger -. private OpenAPI JSON .-> Auth
+    Swagger -. private OpenAPI JSON .-> User
+    Swagger -. private OpenAPI JSON .-> Product
+    Swagger -. private OpenAPI JSON .-> Cart
+    Swagger -. private OpenAPI JSON .-> Order
+    Swagger -. private OpenAPI JSON .-> Payment
+    Swagger -. Try it out through environment Gateway URL .-> Gateway
     Gateway --> Auth[Auth Service]
     Gateway --> User[User Service]
     Gateway --> Product[Product Service]
@@ -68,6 +76,7 @@ In production, use private network paths for service, database, Redis, and Kafka
 | Service | Purpose and owned data | Technology baseline | Main interactions |
 |---|---|---|---|
 | `gateway-service` | Public routing, request limits, CORS/security headers, request IDs, coarse token verification | Java 25; Spring Boot 4.2.0; Spring Cloud 2026.0.0 Gateway; Redis for distributed rate limits | Browser ingress; routes to internal APIs |
+| `swagger-service` | On-demand authenticated Swagger UI for Auth, User, Product, Cart, Order, and Payment APIs; proxies their private OpenAPI JSON and rewrites “Try it out” server URLs to the selected environment Gateway | Java 25; Spring Boot 4.2.0; Springdoc OpenAPI 3.0.1; Spring Security; Spring Cloud Config Client | Operator starts it only during testing; private access only; no Gateway route; stop it to remove the UI URL |
 | Shared Redis cache platform (infrastructure, not a microservice) | Redis cluster/managed deployment, persistence/availability settings as appropriate, TLS, ACLs, capacity, backups where needed | Redis 8.12.1; deployment managed by platform/IaC | Private connection from allow-listed services; no browser access and no generic cache CRUD API |
 | `discovery-service` | Private registry and health-based service lookup | Java 25; Spring Boot 4.2.0; Spring Cloud 2026.0.0; Eureka or Consul (select one) | Used by gateway and services for internal discovery |
 | `config-service` | Shared and profile configuration from a classpath-native repository; no business data | Java 25; Spring Boot 4.2.0; Spring Cloud Config 2026.0.0 | Serves configuration only to authenticated internal clients; injects secret values from environment variables |
@@ -101,6 +110,7 @@ In production, use private network paths for service, database, Redis, and Kafka
 - Admin functions require an authenticated staff identity and the applicable permission on every server-side operation, plus resource ownership/state checks where relevant. `ROLE_ADMIN` is the MVP role whose explicit grants authorize the approved catalog/inventory, order, customer, and analytics operations; it does not grant access to credentials, reset tokens, or payment credentials.
 - Public catalog reads do not require a customer session. Cart, checkout, order history, profile, and administrative actions require authentication.
 - Each application service uses a dedicated database account restricted to its own schema. The migration runner uses a separate, temporary migration identity with DDL permissions; it must not be reused as a runtime account.
+- API services do not host Swagger UIs. They provide OpenAPI JSON only on their private service interfaces for the authenticated/on-demand Swagger Service; never publish service ports or raw `/v3/api-docs` paths through public ingress. The Swagger Service is disabled/stopped outside a testing window, requires credentials, uses TLS when accessed remotely, and has no public Gateway route.
 - Redis is operated as shared infrastructure, but access is restricted per service using network policy and service-specific Redis ACL users/key patterns. No application may enumerate or mutate another service's keys. It has no centralized business-logic/cache API service.
 - Responses follow `/api/v1`, common request IDs, pagination limits, and the success/error shapes in the requirements. Internal APIs are not exposed as direct public routes.
 
@@ -200,6 +210,7 @@ sequenceDiagram
 4. Roll out compatible application versions using readiness probes and backward-compatible expand/migrate/contract DDL.
 5. Verify health, metrics, and error rates; retain rollback-compatible application releases.
 6. Keep database and broker endpoints private; use persistent storage and tested backups.
+7. Deploy/start the Swagger Service only for an authorized QA/UAT/production test window, restrict it to VPN/private ingress, supply environment-specific credentials and Gateway URL, then stop/remove it afterward.
 
 The migration runner's `dev` profile targets native MySQL at `localhost:3306` and is for local work only. Start Config Server before migration or service clients. Config Server secrets are environment-injected and must not be stored in tracked files. Staging and production migration credentials must be scoped, rotated, and provided by a secret manager.
 

@@ -52,7 +52,7 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/health/**",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").hasAuthority("profile.read.own")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/users/me").hasAuthority("profile.manage.own")
                         .requestMatchers("/api/v1/users/me/addresses/**").hasAuthority("addresses.manage.own")

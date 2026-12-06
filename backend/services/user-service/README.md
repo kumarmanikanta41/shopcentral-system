@@ -51,8 +51,8 @@ The service does not run migrations or connect to a database as part of tests/bu
 
 ## API docs and health
 
-- Swagger UI: `http://localhost:8082/swagger-ui/index.html`
-- OpenAPI JSON: `http://localhost:8082/v3/api-docs`
+- Swagger UI: provided only by the authenticated, on-demand Swagger Service at `http://localhost:8090/swagger-ui/index.html`
+- OpenAPI JSON: private service endpoint used by the Swagger Service; do not publish it through public ingress
 - Health: `http://localhost:8082/actuator/health`
 
 ## Build and tests

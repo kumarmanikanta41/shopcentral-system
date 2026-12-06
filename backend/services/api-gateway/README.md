@@ -44,16 +44,7 @@ The gateway accepts only HS256, validates issuer and standard JWT time claims, a
 - Request bodies are capped at 1 MiB, upstream connection timeout is 2 seconds, response timeout is 5 seconds, and the outbound connection pool is bounded.
 - Health endpoints: `http://localhost:8080/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness`.
 
-The gateway does not aggregate Swagger. Use service-owned local OpenAPI pages directly:
-
-| Service | OpenAPI | Swagger UI |
-|---|---|---|
-| Auth | `http://localhost:8081/v3/api-docs` | `http://localhost:8081/swagger-ui/index.html` |
-| User | `http://localhost:8082/v3/api-docs` | `http://localhost:8082/swagger-ui/index.html` |
-| Product/inventory | `http://localhost:8083/v3/api-docs` | `http://localhost:8083/swagger-ui/index.html` |
-| Cart | `http://localhost:8084/v3/api-docs` | `http://localhost:8084/swagger-ui/index.html` |
-| Order | `http://localhost:8085/v3/api-docs` | `http://localhost:8085/swagger-ui/index.html` |
-| Payment | `http://localhost:8086/v3/api-docs` | `http://localhost:8086/swagger-ui/index.html` |
+The Gateway does not proxy Swagger paths. Use the on-demand, authenticated Swagger Service at `http://localhost:8090/swagger-ui/index.html`; it aggregates the six public API specs and targets “Try it out” requests at this Gateway. Individual API service Swagger UIs are disabled, and raw OpenAPI JSON endpoints must remain private.
 
 ## Verify
 
